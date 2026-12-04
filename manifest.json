@@ -1,0 +1,11 @@
+{
+  "id": "mcp-bases-query-server",
+  "name": "MCP Bases Query Server",
+  "version": "1.0.0",
+  "minAppVersion": "1.6.0",
+  "description": "Let local MCP AI agents query Obsidian Bases views and YAML properties as structured JSON tables.",
+  "author": "Mike (NoteMods)",
+  "authorUrl": "https://notemods.com/",
+  "fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565",
+  "isDesktopOnly": false
+}
