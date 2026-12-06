@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "date": "2026-12-06",
+  "changes": [
+    "Added array-valued YAML property matching for equals and contains filters.",
+    "Added numeric sorting for negative and decimal values with missing keys sorted last.",
+    "Added offset pagination, field projection, default row limit setting, and copy schema command."
+  ]
+}
