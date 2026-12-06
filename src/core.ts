@@ -75,6 +75,34 @@ function projectRecord(record: BaseRecord, fields?: string[]): BaseRecord {
 	return { path: record.path, props: projected };
 }
 
+export function clampRowLimit(value: unknown, fallback = 50): number {
+	const num = Number(value);
+	if (!Number.isFinite(num) || num <= 0) return fallback;
+	return Math.max(1, Math.min(Math.floor(num), 500));
+}
+
+export function parseFilterExpression(raw: string): { equals: Record<string, string>; contains: Record<string, string> } {
+	const equals: Record<string, string> = {};
+	const contains: Record<string, string> = {};
+	if (typeof raw !== 'string' || !raw.trim()) return { equals, contains };
+	for (const part of raw.split(',')) {
+		const token = part.trim();
+		if (!token) continue;
+		const tildeIdx = token.indexOf('~');
+		const eqIdx = token.indexOf('=');
+		if (tildeIdx > 0 && (eqIdx === -1 || tildeIdx < eqIdx)) {
+			const key = token.slice(0, tildeIdx).trim();
+			const val = token.slice(tildeIdx + 1).trim();
+			if (key && val) contains[key] = val;
+		} else if (eqIdx > 0) {
+			const key = token.slice(0, eqIdx).trim();
+			const val = token.slice(eqIdx + 1).trim();
+			if (key && val) equals[key] = val;
+		}
+	}
+	return { equals, contains };
+}
+
 export function queryBaseRecords(records: BaseRecord[], query: BaseQuery): BaseRecord[] {
 	if (!Array.isArray(records)) return [];
 	const safeQuery = query ?? {};
@@ -82,6 +110,9 @@ export function queryBaseRecords(records: BaseRecord[], query: BaseQuery): BaseR
 	const contains = safeQuery.contains ?? {};
 
 	const filtered = records.filter((rec) => {
+		if (!rec || typeof rec !== 'object' || typeof rec.path !== 'string') {
+			return false;
+		}
 		for (const [k, expected] of Object.entries(eq)) {
 			if (!matchesEquals(rec.props?.[k], expected)) {
 				return false;
@@ -103,8 +134,7 @@ export function queryBaseRecords(records: BaseRecord[], query: BaseQuery): BaseR
 
 	const rawOffset = Number(safeQuery.offset ?? 0);
 	const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? Math.floor(rawOffset) : 0;
-	const rawLimit = Number(safeQuery.limit ?? 50);
-	const cap = Math.max(1, Math.min(Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : 50, 500));
+	const cap = clampRowLimit(safeQuery.limit, 50);
 
 	return filtered.slice(offset, offset + cap).map((rec) => projectRecord(rec, safeQuery.fields));
 }

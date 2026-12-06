@@ -1,6 +1,6 @@
 {
   "name": "mcp-bases-query-server",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Let local MCP AI agents query Obsidian Bases views and YAML properties as structured JSON tables.",
   "main": "main.js",
   "scripts": {
